@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processing Results - Excel Billing Automation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .success {
+            color: #27ae60;
+        }
+        
+        .error {
+            color: #e74c3c;
+        }
+        
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .success .icon {
+            color: #27ae60;
+        }
+        
+        .error .icon {
+            color: #e74c3c;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .message {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            color: #666;
+        }
+        
+        .stats {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .stats h3 {
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .stats p {
+            margin-bottom: 10px;
+            color: #666;
+        }
+        
+        .stats strong {
+            color: #333;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 10px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        }
+        
+        .download-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #ecf0f1;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .icon {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% if success %}
+            <div class="success">
+                <div class="icon">✅</div>
+                <h1>Success!</h1>
+                <p class="message">{{ message }}</p>
+                
+                {% if total_rows > 0 %}
+                <div class="stats">
+                    <h3>📊 Processing Summary</h3>
+                    <p><strong>Total Records Processed:</strong> {{ total_rows }}</p>
+                    {% if total_amount %}
+                    <p><strong>Total Billing Amount:</strong> ₹{{ "%.2f"|format(total_amount) }}</p>
+                    {% endif %}
+                    <p><strong>Generated File:</strong> {{ filename }}</p>
+                </div>
+                
+                <div class="download-section">
+                    <a href="/download/{{ filename }}" class="btn btn-success">
+                        📥 Download Billing Template
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="error">
+                <div class="icon">❌</div>
+                <h1>Error</h1>
+                <p class="message">{{ message }}</p>
+            </div>
+        {% endif %}
+        
+        <div style="margin-top: 30px;">
+            <a href="/" class="btn btn-secondary">
+                🔄 Process Another File
+            </a>
+        </div>
+    </div>
+    
+    <!-- Pass data to JavaScript via data attributes -->
+    <div id="page-data" 
+         data-success="{{ 'true' if success else 'false' }}" 
+         data-filename="{{ filename or '' }}" 
+         style="display: none;">
+    </div>
+    
+    <script>
+        // Auto-download functionality for successful generations
+        window.addEventListener('DOMContentLoaded', function() {
+            const pageData = document.getElementById('page-data');
+            const success = pageData.getAttribute('data-success') === 'true';
+            const filename = pageData.getAttribute('data-filename');
+            
+            if (success && filename) {
+                setTimeout(function() {
+                    if (confirm('Would you like to automatically download the generated billing template?')) {
+                        window.location.href = '/download/' + filename;
+                    }
+                }, 2000);
+            }
+        });
+    </script>
+</body>
+</html>

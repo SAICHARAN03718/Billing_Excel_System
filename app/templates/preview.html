@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Preview - JK Billing System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .summary {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .summary-item {
+            text-align: center;
+        }
+        
+        .summary-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .summary-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .data-table th {
+            background: #343a40;
+            color: white;
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid #dee2e6;
+            white-space: nowrap;
+        }
+        
+        .data-table td {
+            padding: 10px 8px;
+            border: 1px solid #dee2e6;
+            background: white;
+        }
+        
+        .data-table tr:nth-child(even) td {
+            background: #f8f9fa;
+        }
+        
+        .data-table tr:hover td {
+            background: #e3f2fd;
+        }
+        
+        .split-row {
+            background: #fff3cd !important;
+        }
+        
+        .split-row:hover {
+            background: #ffeaa7 !important;
+        }
+        
+        .numeric {
+            text-align: right;
+        }
+        
+        .actions {
+            padding: 30px;
+            text-align: center;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #545b62;
+            transform: translateY(-2px);
+        }
+        
+        .preview-note {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #0c5460;
+        }
+        
+        .preview-note strong {
+            color: #155724;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 8px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .table-container {
+                padding: 15px;
+            }
+            
+            .data-table {
+                font-size: 0.8rem;
+            }
+            
+            .data-table th,
+            .data-table td {
+                padding: 8px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Data Preview</h1>
+            <p>Review your extracted billing data before downloading</p>
+        </div>
+        
+        <div class="summary">
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-label">City</div>
+                    <div class="summary-value">{{ form_data.city.upper() }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Total Rows</div>
+                    <div class="summary-value">{{ total_rows }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Total Amount</div>
+                    <div class="summary-value">₹{{ "%.2f"|format(total_amount) }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Delivery Month</div>
+                    <div class="summary-value">{{ delivery_month }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Client Invoice Date</div>
+                    <div class="summary-value">{{ form_data.client_invoice_date }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Freight Bill No</div>
+                    <div class="summary-value">{{ freight_bill_number }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <div class="preview-note">
+                <strong>📋 Preview Note:</strong> Showing first 10 rows of {{ total_rows }} total records. 
+                <span style="background: #fff3cd; padding: 2px 6px; border-radius: 3px;">Yellow rows</span> 
+                indicate split shipments (additional rows for same delivery).
+            </div>
+            
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        {% for header in column_headers %}
+                        <th>{{ header }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in billing_rows %}
+                    <tr {% if row.is_split_row %}class="split-row"{% endif %}>
+                        <td class="numeric">{{ row.sl_no if row.sl_no > 0 else "" }}</td>
+                        <td>{{ row.invoice_date }}</td>
+                        <td>{{ row.ship_to_party_name }}</td>
+                        <td>{{ row.city }}</td>
+                        {% if include_distributor_code %}
+                        <td>{{ row.distributor_code if row.distributor_code else "" }}</td>
+                        {% endif %}
+                        <td>{{ row.delivery_no }}</td>
+                        <td>{{ row.invoice_no }}</td>
+                        <td>{{ row.truck_no }}</td>
+                        <td>{{ row.truck_type }}</td>
+                        <td>{{ row.jk_lr_no }}</td>
+                        <td class="numeric">{{ "%.2f"|format(row.gross_wt) if row.gross_wt > 0 else "" }}</td>
+                        <td>{{ row.gst_inv_no }}</td>
+                        <td class="numeric">{{ row.del_qty if row.del_qty > 0 else "" }}</td>
+                        <td class="numeric">{{ "%.2f"|format(row.freight_rate) if row.freight_rate > 0 else "" }}</td>
+                        <td class="numeric">
+                            {% if include_distributor_code %}
+                                {{ "%.2f"|format(row.freight_rate) if row.freight_rate > 0 else "" }}
+                            {% else %}
+                                {{ "%.2f"|format(row.freight_amt) if row.freight_amt > 0 else "" }}
+                            {% endif %}
+                        </td>
+                        <td>{{ row.fg_rm }}</td>
+                    </tr>
+                    {% endfor %}
+                    
+                    {% if total_rows > 10 %}
+                    <tr>
+                        <td colspan="{{ column_headers|length }}" 
+                            style="text-align: center; font-style: italic; color: #666; background: #f8f9fa;">
+                            ... and {{ total_rows - 10 }} more rows
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="actions">
+            <a href="/" class="btn btn-secondary">🔄 Upload New File</a>
+            <form action="/generate/{{ session_id }}" method="post" style="display: inline;">
+                <button type="submit" class="btn btn-primary">📥 Generate & Download Excel</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
